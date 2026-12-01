@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Меню-тренажёр</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Меню">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1d2a22;--mute:#667369;--line:#d9dfd6;--acc:#2f9e5b;--accd:#217244;--blue:#2b7fd1;--bluebg:#e3f0fc;--gbg:#dff5e6;--rbg:#fde3df;--red:#d4472f;--redd:#a43320;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a15;--card:#1a2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2d3c33;--acc:#46b873;--accd:#2c8a52;--blue:#5aa4ee;--bluebg:#1b2f44;--gbg:#17382a;--rbg:#40211c;--red:#ef6a52;--redd:#b8472f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a15;--card:#1a2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2d3c33;--acc:#46b873;--accd:#2c8a52;--blue:#5aa4ee;--bluebg:#1b2f44;--gbg:#17382a;--rbg:#40211c;--red:#ef6a52;--redd:#b8472f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px}
+button{font:inherit;cursor:pointer;color:inherit}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h1{font-size:24px;margin:0}
+.st{font-weight:700}
+.path{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:30px}
+.node{width:78%;transform:translateX(var(--o,0));border:0;border-radius:22px;padding:18px 12px;background:var(--acc);color:#fff;font-weight:700;box-shadow:0 5px 0 var(--accd);display:flex;flex-direction:column;gap:2px}
+.node small{font-size:16px;letter-spacing:2px;opacity:.9}
+.node.mix{background:var(--blue);box-shadow:0 5px 0 #1d5a99}
+.node.warn{background:var(--red);box-shadow:0 5px 0 var(--redd)}
+.node:active,.btn:active{transform:translate(var(--o,0),4px);box-shadow:none}
+.top{display:flex;align-items:center;gap:12px}
+.x{background:none;border:0;font-size:22px;color:var(--mute)}
+.bar{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .3s}
+.h{color:var(--red);font-weight:700;letter-spacing:1px}
+.body{flex:1;padding-top:28px}
+h2{font-size:22px;margin:0 0 10px}
+.sub{color:var(--mute);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px}
+.opt.sel{border-color:var(--blue);background:var(--bluebg)}
+.opt.ok{border-color:var(--acc);background:var(--gbg)}
+.opt.no{border-color:var(--red);background:var(--rbg)}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 8px}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;background:var(--acc);color:#fff;font-weight:700;box-shadow:0 4px 0 var(--accd)}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--redd)}
+.fb{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.fb.g{background:var(--gbg)}.fb.r{background:var(--rbg)}
+.fb .comp{font-size:15px;color:var(--mute)}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.res .big{font-size:48px;letter-spacing:6px;color:#f0b429}
+.res p{margin:0;color:var(--mute)}
+.tm{font-weight:700;min-width:52px;text-align:center}
+.line{min-height:58px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 10px;margin-bottom:6px}
+.chip{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 12px}
+.set{display:flex;gap:10px;margin:-6px 0 16px}
+.set button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;font-size:15px}
+.set button.on{border-color:var(--acc)}
+
+/* Стили для логина и рейтинга */
+.login-box{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:20px 0}
+.login-box h1{text-align:center;margin-bottom:10px}
+.login-box p{text-align:center;color:var(--mute);margin:0}
+.login-input{width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;font:inherit;background:var(--card);color:var(--ink)}
+.login-input:focus{outline:none;border-color:var(--acc)}
+.user-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:10px 14px;background:var(--card);border:2px solid var(--line);border-radius:14px}
+.user-bar b{font-size:16px}
+.user-bar button{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline}
+.rank-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rank-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.rank-item .place{font-weight:700;width:28px}
+.rank-item.me{border-color:var(--acc);background:var(--gbg)}
+</style></head><body><div id="app"></div>
+<script>
+const D=[];const add=(s,r)=>r.forEach(x=>D.push([s,...x]));
+add("Холодные закуски",[
+["Пхали шпинат","припущенный шпинат, зелёная аджика, грецкий орех, кинза, чеснок, зёрна граната, пармезан","Предлагать лаваш или хлеб"],
+["Паштет из куриной печени","печень, лук, морковь, сельдерей, сл. масло, сливки; брусничный соус, фисташки, хлеб тартин","Брусничный: брусника + сахар"],
+["Вителло тонато","ростбиф, соус тоннато, каперсы, руккола, оливковое масло","Соус: тунец, яйцо, майонез, каперсы, чеснок"],
+["Бутерброд со шпротами","хлеб тартин, айоли, шпроты, запечённый перец, шпинат, перепелиное яйцо","Айоли: базилик, яйцо, подсолнечное масло, соль"],
+["Бутерброд с бужениной","хлеб тартин, буженина, айоли, каперсы, карамелизованный лук, перепелиное яйцо, петрушка, укроп",""],
+["Кальмар гриль с перцем","кальмар, запечённый перец, каперсы, оливки, соус из перца, кинза, оливковое масло",""],
+["Тунец татаки с соусом манго","тунец rare, соус манго-чили, лук чивис","Соус: манговое пюре, сироп манго, сладкий чили, абхазские специи. Японский цех"]]);
+add("Салаты",[
+["Тёплый салат с куриной печенью","рукола, ромейн, шпинат, печень, бейби-картофель, томаты, перепелиное яйцо, имбирный соус","Соус: имбирь, сахар, винный уксус, соевый, подсолнечное и кунжутное масло"],
+["Зелёный салат со страчателлой","кабачки, брокколи, сельдерей, авокадо, шпинат, рукола, огурец, песто, горошек, оливковое масло, страчателла",""],
+["Греческий салат","томаты, огурцы без кожуры, красный лук, болг. перец, оливки каламата, брынза; оливковое масло + лимонный сок, орегано",""],
+["Салат с тунцом и моцареллой","тунец, моцарелла, огурец, томат, красный лук, оливки, маслины, ромейн, шпинат, руккола, оливковое масло",""]]);
+add("Горячие закуски",[
+["Шампиньоны с сулугуни","шампиньоны под сулугуни и моцареллой, соус из сметаны, чеснока и абхазских специй, хлебная шапка",""],
+["Вонголе в сливочном соусе","вонголе, чеснок, розмарин, вино, рыбный бульон, сл. масло, петрушка, хлеб тартин",""],
+["Вонголе в томатном соусе","вонголе, соус наполи, чеснок, розмарин, базилик, оливковое масло, хлеб тартин","Наполи: томаты, базилик, сельдерей, лук, морковь, масло, соль, сахар"],
+["Шеф бургер","говяжья котлета, булочка, чеддер, маринованный огурец, томаты, ромейн, красный лук, чесночный соус","Соус: майонез, чеснок, жидкий дым, соевый, барбекю"],
+["Драники с беконом","картофель, мука, соль, масло, бекон, соус, петрушка","Соус: майонез, сметана, фреш-томат, укроп, лук, зелёная аджика"],
+["Куриная печень по-имеретински","печень, лук, сливочное и подсолнечное масло, кинза, гранат",""],
+["Печёный баклажан с сыром и томатами","баклажан, болоньезе, пармезан, запекается; на выдаче страчателла, сальса из томатов, базилик, пармезан","Болоньезе: свинина, говядина, лук, морковь, сельдерей, томатная паста"]]);
+add("Хачапури и лепим руками",[
+["Пельмени","тесто, фарш из свиной шеи и куриного бедра, лук, сл. масло; сметана, смазаны топлёным маслом","Тесто: мука, яйцо, вода, соль"],
+["Вареники с картофелем и грибами","тесто, картофель, шампиньоны, лук, зелень; сметана, лук чивис","Тесто как на пельмени"],
+["Сванский хачапури","тесто на сухом молоке, картофель, сулугуни; круглый, 8 кусков","Тесто: мука, яйцо, сухое молоко, масло, дрожжи, сахар, сода"],
+["Лепёшка с сыром","тесто на хачапури, сулугуни; подаётся с сацебели",""],
+["Пеновани","слоёное бездрожжевое тесто, внутри яичный белок с сулугуни; смазывается соусом на хачапури",""]]);
+add("Супы",[
+["Мисо суп","мисо-бульон, шиитаке, тофу, вакаме, масло чили, кунжутное масло, зелёный лук","Бульон: соевый лайт (соевый, мирин, морковь, лук), мисо-паста, хондаши"],
+["Кимчи (суп)","бульон мисо-супа, масло чили, шиитаке, тофу, яйцо, вакаме, кимчи-паста, шрирача, креветки, кальмар, салат кимчи, зелёный лук","Острый: предупреждаем гостей!"],
+["Томатный суп с морепродуктами по-батумски","окунь, креветки, кальмар, вонголе; петрушка, базилик; хлеб тартин с топлёным маслом","Основа: рыбный бульон, томаты, томатная паста, лимон, хондаши, лук, морковь, белое вино, чеснок, аджика"],
+["Рассольник из бычьих хвостов","говяжий бульон, солёные огурцы, картофель, лук, квашеная капуста, морковь, чеснок, перловка, бычьи хвосты; зелень, сметана","Бульон: хвост, морковь, лук, чеснок, сельдерей"]]);
+add("Паста",[
+["Болоньезе","домашние спагетти, фарш свиная шея + говядина, лук, морковь, сельдерей, красное вино, оливковое, томатная паста, сл. масло; базилик",""],
+["Паста с креветками и цукини","спагетти, креветки с цукини, оливковое и сл. масло, фреш лайма; базилик",""],
+["Карбонара","лингвини, бекон, чеснок, оливковое масло, яичный желток, куриный бульон; пармезан",""],
+["Паста с вонголе","спагетти, вонголе на белом вине, чеснок, рыбный бульон, раст. и сл. масло; петрушка",""],
+["Ньокки с креветками и том ям","ньокки, креветки; соус: кокосовое молоко, сливки, устричный соус, икра масаго; лук чивис",""],
+["Ньокки помидорини","ньокки в соусе наполи, черри, страчателла, базилик","Наполи: томаты, лук, сельдерей, оливковое, чеснок, петрушка, базилик"]]);
+add("Горячие блюда",[
+["Ребра свиные BBQ","маринуются, долго томятся, смазываются BBQ, запекаются; батат фри с пармезаном, петрушка","Маринад: кориандр, паприка, чёрный перец, чеснок, горчица. BBQ: кетчуп, барбекю, мёд, кимчи-паста, шрирача"],
+["Бефстроганов","говяжья вырезка, лук, куриный бульон, сливки, томатная паста, томаты; картофельное пюре, маринованные огурцы",""],
+["Оссобука","телячья голень: маринуется, томится в печи; соус с оливками чупадэдос; лист сельдерея, орегано","Маринад: сладкая паприка, чёрный перец, тростниковый сахар. Соус: бульон, черри, лук, чеснок, сельдерей, демиглас, красное вино, сл. масло"],
+["Окунь с печёными томатами","филе окуня, томаты, картофель бейби слайсами, чеснок, петрушка, орегано, базилик",""]]);
+add("Десерты",[
+["Панакота базилик","мусс: молоко, сливки, сахар, желатин, базилик; сверху ванильный соус; базилик","Соус: молоко, желатин, ваниль, сахар"],
+["Лимонный торт","песочное тесто, лимонный крем, опалённая меренга","Заливка: яйцо, сл. масло, лимонный фреш, желатин, сахар. Меренга: белок, сахар, лимон"],
+["Тирамису","савоярди в кофейном ликёре и кофе, крем маскарпоне; какао","Крем: маскарпоне, сливки, яйцо, желатин, сахар, водка"],
+["Наполеон с вишней","бездрожжевое слоёное тесто, полузаварной крем, вишнёвый соус","Крем: яйцо, сахар, сл. масло, мука, крахмал, ваниль, молоко"],
+["Чизкейк с солёной карамелью","основа (мука, яйцо, ваниль, сахар); крем-чиз: креметте, сметана, яйцо, сливки, крахмал; солёная карамель","Карамель: сахар, сливки 33%, соль, глюкозный сироп"],
+["Пирожное картошка","бисквит с кремом, украшение кремом из сгущёнки","Крем: сгущёнка, ряженка, сливки"],
+["Графские развалины","безе, сливочный крем, чернослив в красном вине и апельсиново-лимонном фреше, шоколадный топпинг, миндаль",""],
+["Финики","разрезанный финик, внутри сливочный крем и грецкий орех","Крем: маскарпоне, сахарная пудра"]]);
+
+const app = document.getElementById("app");
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ========== СИСТЕМА ПОЛЬЗОВАТЕЛЕЙ (ИСПРАВЛЕННАЯ) ==========
+let currentUser = localStorage.getItem("duo_current_user") || null;
+let S = {
+  xp: 0,
+  streak: 0,
+  last: "",
+  best: {},
+  miss: {},
+  timer: false,
+  mute: false
+};
+
+function loadUserData(name) {
+  if (!name) return;
+  try {
+    const raw = localStorage.getItem("duo_user_" + name);
+    if (raw) {
+      const data = JSON.parse(raw);
+      S = {
+        xp: data.xp || 0,
+        streak: data.streak || 0,
+        last: data.last || "",
+        best: data.best || {},
+        miss: data.miss || {},
+        timer: !!data.timer,
+        mute: !!data.mute
+      };
+    } else {
+      S = {
+        xp: 0,
+        streak: 0,
+        last: "",
+        best: {},
+        miss: {},
+        timer: false,
+        mute: false
+      };
+    }
+  } catch (e) {
+    console.error("Ошибка загрузки данных:", e);
+    S = {
+      xp: 0,
+      streak: 0,
+      last: "",
+      best: {},
+      miss: {},
+      timer: false,
+      mute: false
+    };
+  }
+}
+
+function save() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem("duo_user_" + currentUser, JSON.stringify(S));
+
+    // Обновляем рейтинг
+    const allRaw = localStorage.getItem("duo_all_users");
+    const all = allRaw ? JSON.parse(allRaw) : {};
+    all[currentUser] = {
+      xp: S.xp,
+      streak: S.streak,
+      last: S.last
+    };
+    localStorage.setItem("duo_all_users", JSON.stringify(all));
+  } catch (e) {
+    console.error("Ошибка сохранения:", e);
+  }
+}
+
+function login(name) {
+  name = (name || "").trim().slice(0, 20);
+  if (!name) return;
+
+  currentUser = name;
+  localStorage.setItem("duo_current_user", name);
+  loadUserData(name);
+  home();
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem("duo_current_user");
+  showLogin();
+}
+
+// ========== ЗВУКИ ==========
+let AC = null, TM = null;
+function ac() {
+  if (S.mute) return null;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(f, t0, d, type, v, f2) {
+  const c = ac();
+  if (!c) return;
+  const T = c.currentTime + t0, o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(f, T);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + d);
+  g.gain.setValueAtTime(.0001, T);
+  g.gain.exponentialRampToValueAtTime(v || .15, T + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, T + d);
+  o.connect(g); g.connect(c.destination);
+  o.start(T); o.stop(T + d + .05);
+}
+const snd = {
+  tap: () => tone(520, 0, .06, "triangle", .1),
+  ok: () => { tone(784, 0, .12, "sine", .2); tone(1175, .1, .3, "sine", .2); tone(1568, .1, .3, "sine", .07); },
+  no: () => { tone(220, 0, .18, "sawtooth", .12, 150); tone(165, .15, .3, "sawtooth", .12, 110); },
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .11, .32, "triangle", .2)),
+  lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, i * .18, .35, "sawtooth", .1)),
+  tick: () => tone(900, 0, .04, "square", .05)
+};
+function tstop() { clearInterval(TM); TM = null; }
+function tstart() {
+  tstop();
+  if (!S.timer) return;
+  let t = 20;
+  const el = document.getElementById("tm");
+  if (!el) return;
+  el.textContent = "⏱ " + t;
+  TM = setInterval(() => {
+    t--;
+    el.textContent = "⏱ " + Math.max(t, 0);
+    if (t <= 5 && t > 0) { el.style.color = "var(--red)"; snd.tick(); }
+    if (t <= 0) { tstop(); if (!L.checked) { L.sel = []; check(true); } }
+  }, 1000);
+}
+
+// ========== ДАННЫЕ И ВОПРОСЫ ==========
+const BAD = /(ся|тся)$|сверху|внутри|выдаче|основа|мусс|круглый|кусков|в красном|на белом|в кофейном|на сухом|в соусе|с кремом|украшени|смазыва|^на |^в |^под /;
+const tok = d => [...new Set(d[2].replace(/[()]/g, ",").split(/[,;]/).map(t => t.trim().replace(/^(и|с|со|из)\s+/, "")).filter(t => t.length > 2 && t.length < 30 && !BAD.test(t) && !t.includes(":")))];
+const SP = d => {
+  const r = [], re = /(?:^|\.\s*)([^:.]{2,25}):\s*([^.]+)/g, n = d[3].replace(/[()]/g, ",").replace(/сл\.\s*масло/g, "сливочное масло");
+  let m;
+  while ((m = re.exec(n))) {
+    const it = [...new Set(m[2].split(/[,;]/).map(x => x.trim()).filter(x => x.length > 2 && x.length < 30))];
+    if (it.length >= 3) r.push({ l: m[1].trim(), it });
+  }
+  return r;
+};
+D.forEach(d => { d.T = tok(d); d.txt = (d[2] + " " + d[3]).toLowerCase(); d.P = SP(d); });
+const PS = [...new Set(D.flatMap(d => d.P.flatMap(p => p.it)))];
+const distractS = (d, n) => shuf(PS.filter(t => !d.txt.includes(stem(t)))).slice(0, n);
+const CEH = ["Холодный цех", "Горячий цех", "Мучной цех", "Японский цех", "Кондитерский цех", "Мангал"];
+const Z = {};
+[["Холодный цех", "Пхали шпинат|Паштет из куриной печени|Вителло тонато|Бутерброд со шпротами|Тёплый салат с куриной печенью|Зелёный салат со страчателлой|Греческий салат"],
+["Горячий цех", "Шампиньоны с сулугуни|Вонголе в сливочном соусе|Вонголе в томатном соусе|Драники с беконом|Куриная печень по-имеретински|Печёный баклажан с сыром и томатами|Томатный суп с морепродуктами по-батумски|Рассольник из бычьих хвостов|Болоньезе|Паста с креветками и цукини|Карбонара|Паста с вонголе|Ньокки с креветками и том ям|Ньокки помидорини|Бефстроганов|Окунь с печёными томатами|Ребра свиные BBQ"],
+["Мучной цех", "Сванский хачапури|Лепёшка с сыром|Пеновани"],
+["Японский цех", "Тунец татаки с соусом манго|Мисо суп|Кимчи (суп)"],
+["Кондитерский цех", "Лимонный торт|Тирамису|Наполеон с вишней|Чизкейк с солёной карамелью|Пирожное картошка|Графские развалины|Финики"],
+["Мангал", "Оссобука"]].forEach(([c, t]) => t.split("|").forEach(n => Z[n] = c));
+const G = [
+  { n: "Пхали шпинат", q: "Что предлагаем к «%»?", a: "Лаваш или хлеб", w: ["Рис", "Картофель фри", "Ничего"] },
+  { n: "Кимчи (суп)", q: "О чём предупреждаем гостя про «%»?", a: "Суп острый", w: ["Суп холодный", "В супе орехи", "Порция очень большая"] },
+  { n: "Паштет из куриной печени", q: "С чем подаётся «%»?", a: "Хлеб тартин", w: ["Лаваш", "Рис", "Гренки с сыром"] },
+  { n: "Вареники с картофелем и грибами", q: "С чем подаются «%»?", a: "Сметана и лук чивис", w: ["Томатный соус", "Мёд", "Брусничный соус"] },
+  { n: "Пельмени", q: "С чем подаются «%»?", a: "Сметана и топлёное масло", w: ["Уксус", "Соевый соус", "Аджика"] },
+  { sec: "Десерты", q: "Что предлагаем ко всем десертам?", a: "Свежие ягоды", w: ["Мороженое", "Взбитые сливки", "Мёд"] }
+];
+const stem = t => t.toLowerCase().split(" ")[0].slice(0, 4);
+function distract(d, n) {
+  const pool = [];
+  D.forEach(o => { if (o !== d) o.T.forEach(t => { if (!d.txt.includes(stem(t)) && !pool.includes(t)) pool.push(t); }); });
+  const same = shuf(pool.filter(t => D.some(o => o !== d && o[0] === d[0] && o.T.includes(t))));
+  const rest = shuf(pool.filter(t => !same.includes(t)));
+  return [...same.slice(0, Math.ceil(n / 2)), ...rest].slice(0, n);
+}
+function mk(d) {
+  const r = Math.random(), g = G.filter(e => e.n === d[1] || e.sec === d[0]), z = Z[d[1]];
+  if (g.length && r < .12) { const e = rnd(g); return { t: "one", q: e.q.replace("%", d[1]), opts: shuf([e.a, ...e.w]), ans: [e.a], d }; }
+  if (z && r < .24) return { t: "one", q: "В каком цеху готовят «" + d[1] + "»?", opts: shuf([z, ...shuf(CEH.filter(x => x !== z)).slice(0, 3)]), ans: [z], d };
+  if (d.P.length && r < .38) { const p = rnd(d.P), c = shuf(p.it).slice(0, Math.min(4, p.it.length)); return { t: "multi", q: "Что входит в «" + p.l + "» к блюду «" + d[1] + "»?", opts: shuf([...c, ...distractS(d, c.length)]), ans: c, d }; }
+  if (d.T.length >= 4 && r < .5) { const a = d.T.slice(0, 4); return { t: "order", q: "Собери состав «" + d[1] + "» в том порядке, как в меню", opts: shuf(a), ans: a, d }; }
+  const u = Math.random();
+  if (u < .3) { const c = rnd(d.T); return { t: "one", q: "Что входит в «" + d[1] + "»?", opts: shuf([c, ...distract(d, 3)]), ans: [c], d }; }
+  if (u < .55) { const c = shuf(d.T).slice(0, 3), w = distract(d, 1)[0]; return { t: "one", q: "Что лишнее в «" + d[1] + "»?", opts: shuf([...c, w]), ans: [w], d }; }
+  if (u < .8) {
+    const same = shuf(D.filter(o => o !== d && o[0] === d[0])), oth = shuf(D.filter(o => o !== d && o[0] !== d[0]));
+    const names = [...same.slice(0, 2), ...oth].slice(0, 3).map(o => o[1]);
+    return { t: "one", q: "Какое это блюдо?", sub: shuf(d.T).slice(0, 5).join(", "), opts: shuf([d[1], ...names]), ans: [d[1]], d };
+  }
+  const k = Math.min(4, d.T.length), c = shuf(d.T).slice(0, k);
+  return { t: "multi", q: "Выбери все ингредиенты: «" + d[1] + "»", opts: shuf([...c, ...distract(d, k)]), ans: c, d };
+}
+
+// ========== ЭКРАНЫ ==========
+let L = null;
+
+function showLogin() {
+  app.innerHTML = `
+    <div class="login-box">
+      <h1>Меню-тренажёр</h1>
+      <p>Введи своё имя, чтобы сохранять прогресс<br>и участвовать в рейтинге</p>
+      <input class="login-input" id="nameInput" placeholder="Твоё имя" maxlength="20" autocomplete="off">
+      <button class="btn" id="loginBtn" disabled>Начать</button>
+    </div>`;
+  
+  const input = document.getElementById("nameInput");
+  const btn = document.getElementById("loginBtn");
+  
+  input.focus();
+  input.oninput = () => btn.disabled = !input.value.trim();
+  input.onkeydown = e => { if (e.key === "Enter" && input.value.trim()) login(input.value); };
+  btn.onclick = () => login(input.value);
+}
+
+function showRanking() {
+  const all = JSON.parse(localStorage.getItem("duo_all_users") || "{}");
+  const list = Object.entries(all)
+    .map(([name, data]) => ({ name, xp: data.xp || 0, streak: data.streak || 0 }))
+    .sort((a, b) => b.xp - a.xp);
+  
+  let html = `
+    <div class="hd">
+      <h1>Рейтинг</h1>
+      <button class="x" id="back">✕</button>
+    </div>
+    <p style="color:var(--mute);margin:0 0 16px;font-size:15px">Локальный рейтинг на этом устройстве</p>
+    <div class="rank-list">`;
+  
+  if (list.length === 0) {
+    html += `<p style="text-align:center;color:var(--mute)">Пока никого нет</p>`;
+  } else {
+    list.forEach((u, i) => {
+      const isMe = u.name === currentUser;
+      html += `
+        <div class="rank-item ${isMe ? "me" : ""}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="place">${i + 1}</span>
+            <span>${u.name}${isMe ? " (ты)" : ""}</span>
+          </div>
+          <div style="font-weight:700">⭐ ${u.xp}</div>
+        </div>`;
+    });
+  }
+  
+  html += `</div>
+    <div class="foot" style="margin-top:20px">
+      <button class="btn" id="back2">Назад</button>
+    </div>`;
+  
+  app.innerHTML = html;
+  document.getElementById("back").onclick = home;
+  document.getElementById("back2").onclick = home;
+}
+
+function home() {
+  if (!currentUser) { showLogin(); return; }
+  
+  tstop();
+  const secs = [...new Set(D.map(d => d[0]))], missN = Object.keys(S.miss).length;
+  
+  app.innerHTML = `
+    <div class="user-bar">
+      <b>👤 ${currentUser}</b>
+      <div>
+        <button id="rankBtn">Рейтинг</button>
+        &nbsp;·&nbsp;
+        <button id="logoutBtn">Сменить</button>
+      </div>
+    </div>
+    
+    <div class="hd">
+      <h1>Меню-тренажёр</h1>
+      <div class="st">🔥 ${S.streak} &nbsp; ⭐ ${S.xp}</div>
+    </div>
+    
+    <div class="set">
+      <button id="sT" class="${S.timer ? "on" : ""}">⏱ Таймер: ${S.timer ? "вкл" : "выкл"}</button>
+      <button id="sM" class="${S.mute ? "" : "on"}">${S.mute ? "🔇 Звук: выкл" : "🔊 Звук: вкл"}</button>
+    </div>
+    
+    <div class="path">
+      ${missN ? `<button class="node warn" data-k="miss"><span>Работа над ошибками</span><small>${missN} блюд</small></button>` : ""}
+      ${secs.map((s, n) => `<button class="node" style="--o:${[0, 40, 0, -40][n % 4]}px" data-k="${n}"><span>${s}</span><small>${"★".repeat(S.best[s] || 0)}${"☆".repeat(3 - (S.best[s] || 0))}</small></button>`).join("")}
+      <button class="node mix"
